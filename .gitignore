@@ -1,0 +1,20 @@
+# Go
+bin/
+pkg/
+*.exe
+*.test
+
+# DB
+*.db
+*.sqlite
+fintrack.db
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Environment
+.env
