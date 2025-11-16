@@ -1,6 +1,6 @@
 package main
 
-import "github.com/whelenntyn/atad-pftracker/cmd"
+import "github.com/whelentyn/atad-pftracker/cmd"
 
 func main() {
 	cmd.Execute()

@@ -1,4 +1,4 @@
-module github.com/whelenntyn/atad-pftracker
+module github.com/whelentyn/atad-pftracker
 
 go 1.25
 
