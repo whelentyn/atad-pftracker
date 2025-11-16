@@ -1,7 +1,17 @@
 package main
 
-import "github.com/whelentyn/atad-pftracker/cmd"
+import (
+	"log"
+
+	"github.com/whelentyn/atad-pftracker/cmd"
+	"github.com/whelentyn/atad-pftracker/data"
+)
 
 func main() {
-	cmd.Execute()
+	data.InitDB()
+	defer data.DB.Close()
+
+	if err := cmd.Execute(); err != nil {
+		log.Fatal(err)
+	}
 }

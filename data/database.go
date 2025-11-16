@@ -9,13 +9,15 @@ import (
 
 var DB *sql.DB
 
+// InitDB initializes the SQLite database and tables
 func InitDB() {
 	var err error
-	DB, err = sql.Open("sqlite3", "finance.db")
+	DB, err = sql.Open("sqlite3", "atad-pftracker.db")
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	// Create transactions table
 	createTransactions := `
 	CREATE TABLE IF NOT EXISTS transactions (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,18 +29,21 @@ func InitDB() {
 	`
 	_, err = DB.Exec(createTransactions)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("Failed to create transactions table:", err)
 	}
 
+	// Create budgets table
 	createBudgets := `
 	CREATE TABLE IF NOT EXISTS budgets (
 		category TEXT PRIMARY KEY,
-		limit REAL,
+		amount_limit REAL,
 		spent REAL
 	);
 	`
 	_, err = DB.Exec(createBudgets)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("Failed to create budgets table:", err)
 	}
+
+	log.Println("Database initialized successfully")
 }
