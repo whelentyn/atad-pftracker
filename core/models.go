@@ -4,7 +4,7 @@ import "time"
 
 // transaction = a single income or expense entry
 type Transaction struct {
-	ID          int
+	ID          string
 	Date        time.Time
 	Description string
 	Amount      float64
