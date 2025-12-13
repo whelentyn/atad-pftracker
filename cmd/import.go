@@ -47,7 +47,7 @@ var importCmd = &cobra.Command{
 			t.Category = core.CategorizeTransaction(&t)
 
 			_, err := data.DB.Exec(
-				"INSERT INTO transactions(date, description, amount, category) VALUES(?, ?, ?, ?)",
+				"INSERT OR IGNORE INTO transactions(date, description, amount, category) VALUES(?, ?, ?, ?)",
 				t.Date.Format("2006-01-02"), t.Description, t.Amount, t.Category,
 			)
 			if err != nil {
