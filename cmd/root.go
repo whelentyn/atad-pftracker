@@ -28,9 +28,10 @@ func init() {
 	addCmd.MarkFlagRequired("amount")
 	addCmd.MarkFlagRequired("description")
 
-	rootCmd.AddCommand(importCmd) // import CSV/OFX transactions
-	rootCmd.AddCommand(addCmd)    // manually add income/expense
-	rootCmd.AddCommand(reportCmd) // generate reports
-	rootCmd.AddCommand(budgetCmd) // set budgets / alerts
-	rootCmd.AddCommand(searchCmd) // search/filter transactions
+	rootCmd.AddCommand(importCmd)     // import CSV/OFX transactions
+	rootCmd.AddCommand(addCmd)        // manually add income/expense
+	rootCmd.AddCommand(reportCmd)     // generate reports
+	rootCmd.AddCommand(budgetCmd)     // set budgets / alerts
+	rootCmd.AddCommand(searchCmd)     // search/filter transactions
+	rootCmd.AddCommand(categorizeCmd) // categorize transactions
 }
