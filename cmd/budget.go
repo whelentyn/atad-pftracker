@@ -87,14 +87,12 @@ Example:
 		fmt.Printf("  Alert threshold: %.0f%%\n", threshold)
 		fmt.Printf("  Current spending: $%.2f (%.1f%%)\n", spent, (spent/limit)*100)
 
-		// Check for immediate alerts
 		if alert := core.CheckBudgetAlert(budget); alert != nil {
 			fmt.Printf("\n%s %s\n", getAlertIcon(alert.AlertLevel), alert.Message)
 		}
 	},
 }
 
-// budgetListCmd lists all budgets
 var budgetListCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List all budgets",
@@ -118,7 +116,6 @@ var budgetListCmd = &cobra.Command{
 	},
 }
 
-// budgetCheckCmd checks all budgets for alerts
 var budgetCheckCmd = &cobra.Command{
 	Use:   "check",
 	Short: "Check all budgets for alerts",
@@ -134,7 +131,6 @@ var budgetCheckCmd = &cobra.Command{
 			return
 		}
 
-		// Recalculate spending for all budgets
 		transactions, err := data.GetAllTransactions()
 		if err != nil {
 			log.Fatal("Failed to get transactions:", err)
@@ -145,14 +141,11 @@ var budgetCheckCmd = &cobra.Command{
 		fmt.Println("=== Budget Alert Check ===\n")
 
 		for _, budget := range budgets {
-			// Recalculate spent amount
 			spent := core.CalculateBudgetSpent(transactions, budget.Category, budget.PeriodStart, budget.PeriodEnd)
 			budget.Spent = spent
 
-			// Update in database
 			data.UpdateBudgetSpent(budget.Category, spent)
 
-			// Check for alerts
 			if alert := core.CheckBudgetAlert(budget); alert != nil {
 				fmt.Printf("%s %s\n\n", getAlertIcon(alert.AlertLevel), alert.Message)
 				hasAlerts = true
@@ -165,7 +158,6 @@ var budgetCheckCmd = &cobra.Command{
 	},
 }
 
-// budgetDeleteCmd deletes a budget
 var budgetDeleteCmd = &cobra.Command{
 	Use:   "delete",
 	Short: "Delete a budget",
@@ -186,7 +178,6 @@ var budgetDeleteCmd = &cobra.Command{
 	},
 }
 
-// budgetUpdateCmd updates an existing budget
 var budgetUpdateCmd = &cobra.Command{
 	Use:   "update",
 	Short: "Update an existing budget",
@@ -203,13 +194,11 @@ Example:
 			log.Fatal("Category is required")
 		}
 
-		// Get existing budget
 		budget, err := data.GetBudget(category)
 		if err != nil {
 			log.Fatal("Budget not found:", err)
 		}
 
-		// Update fields if provided
 		if limit > 0 {
 			budget.Limit = limit
 		}
@@ -225,14 +214,12 @@ Example:
 		fmt.Printf("✓ Budget updated for %s\n", category)
 		fmt.Println(core.GetBudgetStatus(budget))
 
-		// Check for alerts
 		if alert := core.CheckBudgetAlert(budget); alert != nil {
 			fmt.Printf("\n%s %s\n", getAlertIcon(alert.AlertLevel), alert.Message)
 		}
 	},
 }
 
-// budgetResetCmd resets a budget period
 var budgetResetCmd = &cobra.Command{
 	Use:   "reset",
 	Short: "Reset budget period",
@@ -249,7 +236,6 @@ var budgetResetCmd = &cobra.Command{
 			log.Fatal("Budget not found:", err)
 		}
 
-		// Calculate next period
 		newStart, newEnd := core.GetNextPeriod(budget.PeriodStart, budget.PeriodEnd)
 
 		err = data.ResetBudgetPeriod(category, newStart, newEnd)

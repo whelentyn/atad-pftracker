@@ -18,5 +18,15 @@ type Budget struct {
 	Spent          float64
 	PeriodStart    time.Time
 	PeriodEnd      time.Time
-	AlertThreshold float64
+	AlertThreshold float64 // Percentage (0-100) at which to alert
+}
+
+// BudgetAlert = a budget warning
+type BudgetAlert struct {
+	Category       string
+	Limit          float64
+	Spent          float64
+	PercentageUsed float64
+	AlertLevel     string // "warning" or "exceeded"
+	Message        string
 }

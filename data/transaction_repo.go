@@ -11,7 +11,26 @@ func SaveTransaction(t *core.Transaction) error {
 
 	query := `INSERT INTO transactions (date, description, amount, category) VALUES (?, ?, ?, ?)`
 	_, err := DB.Exec(query, t.Date.Format("2006-01-02"), t.Description, t.Amount, t.Category)
-	return err
+
+	if err != nil {
+		return err
+	}
+
+	// Update budget if one exists for this category and it's an expense
+	if t.Amount < 0 {
+		budget, err := GetBudget(t.Category)
+		if err == nil {
+			// Budget exists, check if transaction is in current period
+			if (t.Date.Equal(budget.PeriodStart) || t.Date.After(budget.PeriodStart)) &&
+				(t.Date.Equal(budget.PeriodEnd) || t.Date.Before(budget.PeriodEnd)) {
+				// Transaction is in budget period, update spent amount
+				budget.Spent += -t.Amount // Convert to positive
+				UpdateBudgetSpent(t.Category, budget.Spent)
+			}
+		}
+	}
+
+	return nil
 }
 
 func GetAllTransactions() ([]*core.Transaction, error) {
