@@ -13,7 +13,10 @@ type Transaction struct {
 
 // budget = a budget for a category
 type Budget struct {
-	Category string
-	Limit    float64
-	Spent    float64
+	Category       string
+	Limit          float64
+	Spent          float64
+	PeriodStart    time.Time
+	PeriodEnd      time.Time
+	AlertThreshold float64
 }

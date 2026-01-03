@@ -37,7 +37,10 @@ func InitDB() {
 	CREATE TABLE IF NOT EXISTS budgets (
 		category TEXT PRIMARY KEY,
 		amount_limit REAL,
-		spent REAL
+		spent REAL DEFAULT 0,
+		period_start TEXT,
+		period_end TEXT,
+		alert_threshold REAL DEFAULT 80.0
 	);
 	`
 	_, err = DB.Exec(createBudgets)
