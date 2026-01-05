@@ -1,40 +1,81 @@
-/*
-Copyright © 2025 NAME HERE <EMAIL ADDRESS>
-
-*/
 package cmd
 
 import (
-	"fmt"
+	"log"
+	"time"
 
 	"github.com/spf13/cobra"
+	"github.com/whelentyn/atad-pftracker/core"
+	"github.com/whelentyn/atad-pftracker/data"
 )
 
-// reportCmd represents the report command
+var (
+	reportMonth    int
+	reportYear     int
+	categoryReport bool
+)
+
 var reportCmd = &cobra.Command{
 	Use:   "report",
-	Short: "A brief description of your command",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
+	Short: "Generate financial reports",
+	Long: `Generate various financial reports including:
+- Monthly spending reports
+- Category breakdown
+- Income and expense summaries
 
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
+Examples:
+  pftracker report --month 12 --year 2024
+  pftracker report --category
+  pftracker report`,
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("report called")
+		data.InitDB()
+
+		if categoryReport {
+			generateCategoryReport()
+		} else if reportMonth > 0 && reportYear > 0 {
+			generateMonthlyReport(reportYear, time.Month(reportMonth))
+		} else {
+			now := time.Now()
+			generateMonthlyReport(now.Year(), now.Month())
+		}
 	},
+}
+
+func generateMonthlyReport(year int, month time.Month) {
+	transactions, err := data.GetTransactionsByMonth(year, month)
+	if err != nil {
+		log.Fatal("Error fetching transactions:", err)
+	}
+
+	txSlice := make([]core.Transaction, len(transactions))
+	for i, t := range transactions {
+		txSlice[i] = *t
+	}
+
+	report := core.GenerateMonthlyReport(txSlice, year, month)
+	core.PrintMonthlyReport(report)
+}
+
+func generateCategoryReport() {
+	transactions, err := data.GetAllTransactions()
+	if err != nil {
+		log.Fatal("Error fetching transactions:", err)
+	}
+
+	txSlice := make([]core.Transaction, len(transactions))
+	for i, t := range transactions {
+		txSlice[i] = *t
+	}
+
+	summaries := core.GenerateCategoryBreakdown(txSlice)
+	core.PrintCategoryBreakdown(summaries)
 }
 
 func init() {
 	rootCmd.AddCommand(reportCmd)
 
-	// Here you will define your flags and configuration settings.
+	reportCmd.Flags().IntVarP(&reportMonth, "month", "m", 0, "Month for the report (1-12)")
+	reportCmd.Flags().IntVarP(&reportYear, "year", "y", 0, "Year for the report")
 
-	// Cobra supports Persistent Flags which will work for this command
-	// and all subcommands, e.g.:
-	// reportCmd.PersistentFlags().String("foo", "", "A help for foo")
-
-	// Cobra supports local flags which will only run when this command
-	// is called directly, e.g.:
-	// reportCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+	reportCmd.Flags().BoolVarP(&categoryReport, "category", "c", false, "Generate category breakdown report")
 }
