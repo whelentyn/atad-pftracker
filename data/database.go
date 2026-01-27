@@ -9,7 +9,6 @@ import (
 
 var DB *sql.DB
 
-// InitDB initializes the SQLite database and tables
 func InitDB() {
 	var err error
 	DB, err = sql.Open("sqlite3", "atad-pftracker.db")
@@ -32,7 +31,6 @@ func InitDB() {
 		log.Fatal("Failed to create transactions table:", err)
 	}
 
-	// Create budgets table
 	createBudgets := `
 	CREATE TABLE IF NOT EXISTS budgets (
 		category TEXT PRIMARY KEY,
