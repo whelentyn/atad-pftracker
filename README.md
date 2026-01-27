@@ -765,5 +765,3 @@ This project demonstrates:
 - Dynamic query construction
 
 ---
-
-**End of Technical Documentation**
